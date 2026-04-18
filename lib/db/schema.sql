@@ -27,3 +27,16 @@ CREATE TABLE IF NOT EXISTS client_photos (
 
 CREATE INDEX IF NOT EXISTS idx_clients_company ON clients(company_name);
 CREATE INDEX IF NOT EXISTS idx_photos_client ON client_photos(client_id);
+
+CREATE TABLE IF NOT EXISTS client_consumables (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  category TEXT NOT NULL,
+  maker TEXT,
+  model_number TEXT NOT NULL,
+  machine_name TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_consumables_client ON client_consumables(client_id);

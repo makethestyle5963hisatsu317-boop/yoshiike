@@ -22,6 +22,8 @@ export function getDb(): Database.Database {
   const schema = fs.readFileSync(SCHEMA_PATH, 'utf-8')
   _db.exec(schema)
 
+  // Ensure new tables exist (CREATE TABLE IF NOT EXISTS handles this above)
+
   // Add columns introduced after initial release (safe to run repeatedly)
   const existing = (_db.prepare(`PRAGMA table_info(clients)`).all() as { name: string }[]).map(
     (r) => r.name

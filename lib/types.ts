@@ -43,3 +43,16 @@ export interface ExtractedClientInfo {
 }
 
 export type ClientFormData = Omit<Client, 'id' | 'created_at' | 'updated_at'>
+
+export interface ClientConsumable {
+  id: number
+  client_id: number
+  category: string
+  maker?: string
+  model_number: string
+  machine_name?: string
+  notes?: string
+  created_at: string
+}
+
+export type ConsumableFormData = Omit<ClientConsumable, 'id' | 'client_id' | 'created_at'>
