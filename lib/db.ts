@@ -22,5 +22,13 @@ export function getDb(): Database.Database {
   const schema = fs.readFileSync(SCHEMA_PATH, 'utf-8')
   _db.exec(schema)
 
+  // Add columns introduced after initial release (safe to run repeatedly)
+  const existing = (_db.prepare(`PRAGMA table_info(clients)`).all() as { name: string }[]).map(
+    (r) => r.name
+  )
+  if (!existing.includes('printing_machines')) {
+    _db.exec(`ALTER TABLE clients ADD COLUMN printing_machines TEXT`)
+  }
+
   return _db
 }

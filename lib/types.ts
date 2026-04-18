@@ -10,6 +10,7 @@ export interface Client {
   preferred_paper?: string
   common_specs?: string
   budget_range?: string
+  printing_machines?: string
   notes?: string
   started_at?: string
   created_at: string
@@ -35,6 +36,7 @@ export interface ExtractedClientInfo {
   preferred_paper?: string
   common_specs?: string
   budget_range?: string
+  printing_machines?: string
   notes?: string
   confidence: 'high' | 'medium' | 'low'
   raw_text?: string

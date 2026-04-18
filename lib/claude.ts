@@ -22,6 +22,7 @@ const SYSTEM_PROMPT = `あなたは印刷業界専門の情報抽出AIアシス�
 - preferred_paper: よく使う用紙・紙質（コート紙、マット紙、上質紙、特殊紙など）
 - common_specs: よく使う印刷仕様（4色刷り、片面/両面、サイズ、部数など）
 - budget_range: 予算感・金額（円単位、「月〜万円程度」など）
+- printing_machines: 導入している印刷機のメーカーと型番（複数ある場合は改行区切り、例: "リョービ MHI-272H\nハイデルベルグ SM52-2"）
 - notes: その他の備考・特記事項
 
 ## 判断基準
@@ -53,6 +54,7 @@ const EXTRACTED_CLIENT_INFO_SCHEMA = {
     preferred_paper: { type: 'string' },
     common_specs: { type: 'string' },
     budget_range: { type: 'string' },
+    printing_machines: { type: 'string' },
     notes: { type: 'string' },
     confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
     raw_text: { type: 'string' },

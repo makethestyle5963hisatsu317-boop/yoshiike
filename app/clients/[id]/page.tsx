@@ -61,6 +61,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
           <Field label="よく使う用紙" value={client.preferred_paper} />
           <Field label="よく使う印刷仕様" value={client.common_specs} />
           <Field label="予算感" value={client.budget_range} />
+          <Field label="導入印刷機（メーカー・型番）" value={client.printing_machines} />
         </dl>
       </div>
 

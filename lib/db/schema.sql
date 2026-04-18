@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS clients (
   preferred_paper TEXT,
   common_specs TEXT,
   budget_range TEXT,
+  printing_machines TEXT,
   notes TEXT,
   started_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

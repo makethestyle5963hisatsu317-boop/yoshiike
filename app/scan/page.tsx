@@ -132,6 +132,7 @@ function ScanPageInner() {
         preferred_paper: extracted.preferred_paper,
         common_specs: extracted.common_specs,
         budget_range: extracted.budget_range,
+        printing_machines: extracted.printing_machines,
         notes: extracted.notes,
       }
     : {}

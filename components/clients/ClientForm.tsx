@@ -23,6 +23,7 @@ const EMPTY: ClientFormData = {
   preferred_paper: '',
   common_specs: '',
   budget_range: '',
+  printing_machines: '',
   notes: '',
   started_at: '',
 }
@@ -155,6 +156,14 @@ export default function ClientForm({
             value={data.budget_range ?? ''}
             onChange={set('budget_range')}
             placeholder="月30万円程度"
+          />
+          <Textarea
+            id="printing_machines"
+            label="導入印刷機（メーカー・型番）"
+            value={data.printing_machines ?? ''}
+            onChange={set('printing_machines')}
+            placeholder="リョービ MHI-272H&#10;ハイデルベルグ SM52-2"
+            rows={3}
           />
         </div>
       </section>
