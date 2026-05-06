@@ -40,3 +40,18 @@ CREATE TABLE IF NOT EXISTS client_consumables (
 );
 
 CREATE INDEX IF NOT EXISTS idx_consumables_client ON client_consumables(client_id);
+
+CREATE TABLE IF NOT EXISTS toner_levels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  machine_name TEXT,
+  black_pct INTEGER,
+  magenta_pct INTEGER,
+  cyan_pct INTEGER,
+  yellow_pct INTEGER,
+  photo_filename TEXT,
+  notes TEXT,
+  scanned_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_toner_client ON toner_levels(client_id);

@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import type { ExtractedClientInfo } from '@/lib/types'
+import type { ExtractedClientInfo, ExtractedTonerLevels } from '@/lib/types'
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -41,6 +41,88 @@ const SYSTEM_PROMPT = `あなたは印刷業界専門の情報抽出AIアシス�
 - 住所は「〒」郵便番号から始まる場合は郵便番号も含めてください
 - 電話番号はハイフン区切りで返してください（例：03-1234-5678）
 - 名刺以外の書類（見積書など）の場合は、書類の種別も notes に記録してください`
+
+const TONER_SYSTEM_PROMPT = `あなたは印刷機のトナー・インク残量を読み取る専門AIです。
+印刷機のパネル画面やディスプレイの写真から、CMYKの残量（%）を正確に抽出します。
+
+## 抽出する情報
+
+以下のフィールドをJSONで返してください：
+
+- machine_name: 機器名・機種名（画面に表示されている場合）
+- black_pct: ブラック残量（整数、0〜100）
+- magenta_pct: マゼンタ残量（整数、0〜100）
+- cyan_pct: シアン残量（整数、0〜100）
+- yellow_pct: イエロー残量（整数、0〜100）
+- confidence: 読み取り精度（"high"/"medium"/"low"）
+- notes: 特記事項（アラート表示、交換推奨など）
+
+## 注意事項
+
+- 数値は必ず整数（%の数字のみ）で返してください
+- 読み取れない色はnullとしてください
+- K/BK/BlackはBlack、M/MagentaはMagenta、C/CyanはCyan、Y/YellowはYellowとして扱ってください`
+
+const TONER_SCHEMA = {
+  type: 'object',
+  properties: {
+    machine_name: { type: 'string' },
+    black_pct: { type: 'integer', minimum: 0, maximum: 100 },
+    magenta_pct: { type: 'integer', minimum: 0, maximum: 100 },
+    cyan_pct: { type: 'integer', minimum: 0, maximum: 100 },
+    yellow_pct: { type: 'integer', minimum: 0, maximum: 100 },
+    confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+    notes: { type: 'string' },
+  },
+  required: ['confidence'],
+}
+
+export async function extractTonerLevels(
+  base64Image: string,
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/heic' | 'image/gif'
+): Promise<ExtractedTonerLevels> {
+  const sdkMediaType = (
+    mediaType === 'image/heic' ? 'image/jpeg' : mediaType
+  ) as 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif'
+
+  const response = await anthropic.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 512,
+    system: [
+      {
+        type: 'text',
+        text: TONER_SYSTEM_PROMPT,
+        cache_control: { type: 'ephemeral' },
+      } as Parameters<typeof anthropic.messages.create>[0]['system'] extends Array<infer T> ? T : never,
+    ],
+    messages: [
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'image',
+            source: { type: 'base64', media_type: sdkMediaType, data: base64Image },
+          },
+          {
+            type: 'text',
+            text: 'この画像からCMYKトナー・インク残量を抽出し、JSONで返してください。',
+          },
+        ],
+      },
+    ],
+  })
+
+  const textBlock = response.content.find((b) => b.type === 'text')
+  if (!textBlock || textBlock.type !== 'text') return { confidence: 'low' }
+
+  try {
+    const jsonMatch = textBlock.text.trim().match(/\{[\s\S]*\}/)
+    if (!jsonMatch) return { confidence: 'low' }
+    return JSON.parse(jsonMatch[0]) as ExtractedTonerLevels
+  } catch {
+    return { confidence: 'low' }
+  }
+}
 
 const EXTRACTED_CLIENT_INFO_SCHEMA = {
   type: 'object',

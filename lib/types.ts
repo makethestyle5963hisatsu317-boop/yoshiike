@@ -56,3 +56,26 @@ export interface ClientConsumable {
 }
 
 export type ConsumableFormData = Omit<ClientConsumable, 'id' | 'client_id' | 'created_at'>
+
+export interface TonerLevel {
+  id: number
+  client_id: number
+  machine_name?: string
+  black_pct?: number
+  magenta_pct?: number
+  cyan_pct?: number
+  yellow_pct?: number
+  photo_filename?: string
+  notes?: string
+  scanned_at: string
+}
+
+export interface ExtractedTonerLevels {
+  machine_name?: string
+  black_pct?: number
+  magenta_pct?: number
+  cyan_pct?: number
+  yellow_pct?: number
+  confidence: 'high' | 'medium' | 'low'
+  notes?: string
+}

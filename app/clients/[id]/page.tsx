@@ -3,8 +3,10 @@ import Link from 'next/link'
 import { getClient } from '@/lib/db/clients'
 import { getPhotosByClient } from '@/lib/db/photos'
 import { getConsumablesByClient } from '@/lib/db/consumables'
+import { getTonerLevelsByClient } from '@/lib/db/toner'
 import DeleteClientButton from './DeleteClientButton'
 import ConsumablesSection from '@/components/clients/ConsumablesSection'
+import TonerSection from '@/components/clients/TonerSection'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +26,7 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
 
   const photos = getPhotosByClient(client.id)
   const consumables = getConsumablesByClient(client.id)
+  const tonerLevels = getTonerLevelsByClient(client.id)
 
   return (
     <div className="space-y-4">
@@ -76,6 +79,8 @@ export default function ClientDetailPage({ params }: { params: { id: string } })
       )}
 
       <ConsumablesSection clientId={client.id} initialItems={consumables} />
+
+      <TonerSection clientId={client.id} initialItems={tonerLevels} />
 
       <div className="rounded-xl border border-gray-200 bg-white p-4">
         <div className="mb-3 flex items-center justify-between">
